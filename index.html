@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Readiness Assessment — SkillForgeAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────── */
+:root{
+  --ink:#0f0e1a;
+  --ink2:#1a1830;
+  --surface:#ffffff;
+  --card:#f0f2fa;
+  --border:#e2e6f0;
+  --border2:#d0d6ea;
+  --purple:#7c3aed;
+  --purple2:#6d28d9;
+  --purple-soft:rgba(124,58,237,0.08);
+  --purple-mid:rgba(124,58,237,0.18);
+  --pink:#c026d3;
+  --teal:#06b6d4;
+  --teal-soft:rgba(6,182,212,0.08);
+  --amber:#f59e0b;
+  --amber-soft:rgba(245,158,11,0.1);
+  --green:#10b981;
+  --green-soft:rgba(16,185,129,0.1);
+  --rose:#f43f5e;
+  --text:#1e1b4b;
+  --muted:#6b7280;
+  --dim:#9ca3af;
+  --grad:linear-gradient(135deg,#7c3aed,#c026d3);
+  --grad2:linear-gradient(135deg,#7c3aed,#06b6d4);
+  --grad3:linear-gradient(135deg,#059669,#10b981);
+  --shadow:0 1px 4px rgba(0,0,0,0.07),0 4px 16px rgba(0,0,0,0.05);
+  --shadow-lg:0 4px 24px rgba(124,58,237,0.12);
+}
+
+/* ── RESET ──────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{background:var(--ink);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ── LAYOUT SHELL ───────────────────────────────────────────── */
+.shell{min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── TOPBAR ─────────────────────────────────────────────────── */
+.topbar{padding:18px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.06);}
+.logo{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:18px;color:#ffffff;letter-spacing:-0.02em;}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:0.06em;margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.stage-pill{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:0.05em;}
+
+/* ── PROGRESS BAR ───────────────────────────────────────────── */
+.progress-track{height:3px;background:rgba(255,255,255,0.07);width:100%;position:relative;}
+.progress-fill{height:100%;background:var(--grad);transition:width 0.5s cubic-bezier(.4,0,.2,1);border-radius:0 2px 2px 0;}
+.progress-label{position:absolute;right:0;top:-22px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--purple);font-weight:500;}
+
+/* ── STAGE SCREEN (intro) ───────────────────────────────────── */
+#screen-intro{flex:1;display:flex;align-items:center;justify-content:center;padding:60px 24px;}
+.intro-card{max-width:640px;width:100%;text-align:center;}
+.intro-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--teal);margin-bottom:20px;animation:fadeUp 0.5s 0.1s both;}
+.intro-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.1;color:#fff;letter-spacing:-0.03em;margin-bottom:20px;animation:fadeUp 0.5s 0.2s both;}
+.intro-title span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.intro-body{font-size:16px;color:rgba(255,255,255,0.55);line-height:1.8;margin-bottom:36px;animation:fadeUp 0.5s 0.3s both;}
+.intro-meta{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;animation:fadeUp 0.5s 0.35s both;}
+.meta-chip{display:flex;align-items:center;gap:8px;padding:8px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:99px;font-size:13px;color:rgba(255,255,255,0.6);}
+.meta-chip span{font-weight:600;color:#fff;}
+.btn-start{display:inline-flex;align-items:center;gap:10px;padding:16px 40px;background:var(--grad);color:#fff;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;border:none;border-radius:12px;cursor:pointer;letter-spacing:-0.01em;box-shadow:0 4px 24px rgba(124,58,237,0.4);transition:transform 0.2s,box-shadow 0.2s;animation:fadeUp 0.5s 0.4s both;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(124,58,237,0.5);}
+.btn-start svg{transition:transform 0.2s;}
+.btn-start:hover svg{transform:translateX(4px);}
+
+/* ── QUESTION SCREEN ────────────────────────────────────────── */
+#screen-quiz{flex:1;display:none;flex-direction:column;}
+.quiz-body{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:40px 24px 60px;}
+.quiz-card{max-width:680px;width:100%;animation:cardIn 0.35s cubic-bezier(.22,1,.36,1) both;}
+.quiz-category{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.cat-dot{width:8px;height:8px;border-radius:50%;}
+.quiz-q{font-family:'Space Grotesk',sans-serif;font-size:clamp(20px,3vw,26px);font-weight:700;color:#fff;line-height:1.35;margin-bottom:32px;letter-spacing:-0.02em;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.opt{display:flex;align-items:flex-start;gap:14px;padding:16px 20px;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;cursor:pointer;transition:all 0.18s;font-size:14px;color:rgba(255,255,255,0.75);line-height:1.55;user-select:none;}
+.opt:hover{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.4);color:#fff;}
+.opt.selected{background:rgba(124,58,237,0.14);border-color:var(--purple);color:#fff;}
+.opt.correct{background:rgba(16,185,129,0.12);border-color:var(--green);color:#fff;}
+.opt-key{width:28px;height:28px;min-width:28px;border-radius:8px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:rgba(255,255,255,0.4);transition:all 0.18s;flex-shrink:0;margin-top:1px;}
+.opt.selected .opt-key,.opt:hover .opt-key{background:var(--purple);border-color:var(--purple);color:#fff;}
+.opt.correct .opt-key{background:var(--green);border-color:var(--green);color:#fff;}
+
+.quiz-nav{display:flex;align-items:center;justify-content:space-between;margin-top:36px;}
+.q-counter{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);}
+.btn-next{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--purple);color:#fff;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:all 0.2s;opacity:0.35;pointer-events:none;}
+.btn-next.active{opacity:1;pointer-events:all;}
+.btn-next.active:hover{background:var(--purple2);transform:translateY(-1px);}
+.btn-skip{background:none;border:none;font-size:13px;color:var(--dim);cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:'Inter',sans-serif;transition:color 0.2s;}
+.btn-skip:hover{color:rgba(255,255,255,0.5);}
+
+/* ── RESULTS SCREEN ─────────────────────────────────────────── */
+#screen-result{flex:1;display:none;overflow-y:auto;padding:0 24px 80px;}
+.result-hero{padding:64px 0 48px;text-align:center;max-width:720px;margin:0 auto;}
+.result-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--teal);margin-bottom:16px;}
+.result-stage-badge{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:99px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;margin-bottom:24px;border:2px solid;}
+.result-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:800;color:#fff;line-height:1.15;letter-spacing:-0.03em;margin-bottom:16px;}
+.result-subtitle{font-size:16px;color:rgba(255,255,255,0.55);line-height:1.75;max-width:520px;margin:0 auto 40px;}
+
+/* Score ring */
+.score-ring-wrap{display:flex;justify-content:center;margin-bottom:48px;}
+.score-ring{position:relative;width:140px;height:140px;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring-bg{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:8;}
+.score-ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1);}
+.score-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-pct{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:800;color:#fff;line-height:1;}
+.score-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:0.08em;margin-top:4px;}
+
+/* Stage breakdown */
+.breakdown{max-width:720px;margin:0 auto 48px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:580px){.breakdown{grid-template-columns:1fr;}}
+.breakdown-card{background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px 20px;transition:border-color 0.2s;}
+.breakdown-card.current{border-color:var(--purple);background:rgba(124,58,237,0.08);}
+.bc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.bc-stage{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);}
+.bc-badge{font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px;}
+.bc-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;}
+.bc-bar-track{height:4px;background:rgba(255,255,255,0.08);border-radius:99px;margin-bottom:8px;}
+.bc-bar{height:100%;border-radius:99px;transition:width 1s 0.4s cubic-bezier(.4,0,.2,1);}
+.bc-desc{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6;}
+
+/* Recommended courses */
+.courses-section{max-width:720px;margin:0 auto 48px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#fff;}
+.section-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--purple);letter-spacing:0.08em;}
+.course-list{display:flex;flex-direction:column;gap:10px;}
+.course-item{display:flex;align-items:center;gap:14px;padding:14px 18px;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;transition:all 0.2s;}
+.course-item:hover{border-color:rgba(124,58,237,0.4);background:rgba(124,58,237,0.06);}
+.ci-num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--purple);font-weight:500;min-width:20px;}
+.ci-name{font-size:14px;font-weight:500;color:rgba(255,255,255,0.85);flex:1;}
+.ci-tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--purple-soft);color:var(--purple);white-space:nowrap;}
+
+/* Outcome pills */
+.outcomes-section{max-width:720px;margin:0 auto 48px;}
+.outcome-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.outcome-pill{display:flex;align-items:center;gap:8px;padding:10px 16px;background:rgba(6,182,212,0.07);border:1px solid rgba(6,182,212,0.2);border-radius:10px;font-size:13px;color:rgba(255,255,255,0.75);}
+.outcome-pill::before{content:'→';color:var(--teal);font-weight:700;font-size:12px;}
+
+/* CTA */
+.cta-block{max-width:720px;margin:0 auto;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:20px;padding:36px;text-align:center;}
+.cta-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:10px;}
+.cta-body{font-size:14px;color:rgba(255,255,255,0.5);margin-bottom:24px;line-height:1.7;}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-enroll{padding:13px 32px;background:var(--grad);color:#fff;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;border:none;border-radius:10px;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 20px rgba(124,58,237,0.35);}
+.btn-enroll:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(124,58,237,0.45);}
+.btn-retake{padding:13px 32px;background:transparent;color:rgba(255,255,255,0.6);font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;border:1.5px solid rgba(255,255,255,0.12);border-radius:10px;cursor:pointer;transition:all 0.2s;}
+.btn-retake:hover{border-color:rgba(255,255,255,0.3);color:#fff;}
+
+/* ── ANIMATIONS ─────────────────────────────────────────────── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes ringDraw{from{stroke-dashoffset:var(--circ)}to{stroke-dashoffset:var(--offset)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+
+/* ── CATEGORY COLOURS ───────────────────────────────────────── */
+.cat-awareness{color:#06b6d4;} .cat-awareness .cat-dot{background:#06b6d4;}
+.cat-practical{color:#c026d3;} .cat-practical .cat-dot{background:#c026d3;}
+.cat-builder{color:#7c3aed;}   .cat-builder .cat-dot{background:#7c3aed;}
+.cat-systems{color:#f59e0b;}   .cat-systems .cat-dot{background:#f59e0b;}
+.cat-leadership{color:#10b981;}.cat-leadership .cat-dot{background:#10b981;}
+
+/* Stage accent colours */
+.s1{color:#06b6d4;border-color:rgba(6,182,212,0.4);background:rgba(6,182,212,0.08);}
+.s2{color:#c026d3;border-color:rgba(192,38,211,0.4);background:rgba(192,38,211,0.08);}
+.s3{color:#7c3aed;border-color:rgba(124,58,237,0.4);background:rgba(124,58,237,0.08);}
+.s4{color:#f59e0b;border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.08);}
+.s5{color:#10b981;border-color:rgba(16,185,129,0.4);background:rgba(16,185,129,0.08);}
+.bar-s1{background:#06b6d4;}.bar-s2{background:#c026d3;}.bar-s3{background:#7c3aed;}.bar-s4{background:#f59e0b;}.bar-s5{background:#10b981;}
+
+/* ── RESPONSIVE ─────────────────────────────────────────────── */
+@media(max-width:600px){
+  .topbar{padding:16px 20px;}
+  .quiz-body{padding:28px 16px 48px;}
+  .result-hero{padding:40px 0 32px;}
+  .cta-block{padding:24px 20px;}
+  .intro-meta{gap:12px;}
+}
+
+/* Disclaimer */
+.disclaimer{max-width:720px;margin:0 auto;font-size:11px;color:rgba(255,255,255,0.2);line-height:1.7;text-align:center;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);}
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+
+  <!-- ═══════════════════ TOPBAR ═══════════════════ -->
+  <header class="topbar">
+    <div>
+      <div class="logo">SkillForgeAI</div>
+      <div class="logo-sub">AI LEARNING ROADMAP</div>
+    </div>
+    <div class="topbar-right">
+      <div class="stage-pill" id="topbar-stage">PRE-ASSESSMENT</div>
+    </div>
+  </header>
+  <div class="progress-track" id="prog-track" style="display:none;">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+    <span class="progress-label" id="prog-label">0 / 20</span>
+  </div>
+
+  <!-- ═══════════════════ INTRO SCREEN ═══════════════════ -->
+  <section id="screen-intro">
+    <div class="intro-card">
+      <div class="intro-eyebrow">AI Learning Roadmap · Pre-Assessment</div>
+      <h1 class="intro-title">Find your place on the <span>AI learning path</span></h1>
+      <p class="intro-body">Twenty questions mapped across five skill domains. Answer honestly — there are no wrong responses. In under five minutes, you'll know exactly which stage of the AI Learning Roadmap fits where you are today, and the precise courses that will move you forward.</p>
+      <div class="intro-meta">
+        <div class="meta-chip">⏱ <span>4–6 minutes</span></div>
+        <div class="meta-chip">❓ <span>20 questions</span></div>
+        <div class="meta-chip">🎯 <span>5 learning stages</span></div>
+        <div class="meta-chip">📊 <span>Personalised result</span></div>
+      </div>
+      <button class="btn-start" onclick="startAssessment()">
+        Begin Assessment
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ QUIZ SCREEN ═══════════════════ -->
+  <section id="screen-quiz">
+    <div class="quiz-body">
+      <div class="quiz-card" id="quiz-card">
+        <div class="quiz-category" id="q-cat"></div>
+        <div class="quiz-q" id="q-text"></div>
+        <div class="options" id="q-options"></div>
+        <div class="quiz-nav">
+          <div class="q-counter" id="q-counter"></div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <button class="btn-skip" onclick="skipQuestion()">Skip</button>
+            <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+              Next
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ RESULT SCREEN ═══════════════════ -->
+  <section id="screen-result">
+    <div class="result-hero">
+      <div class="result-eyebrow">Your AI Readiness Profile</div>
+      <div class="result-stage-badge" id="res-badge"></div>
+      <h2 class="result-title" id="res-title"></h2>
+      <p class="result-subtitle" id="res-sub"></p>
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle class="score-ring-bg" cx="70" cy="70" r="58"/>
+            <circle class="score-ring-fill" id="ring-fill" cx="70" cy="70" r="58"/>
+          </svg>
+          <div class="score-inner">
+            <div class="score-pct" id="score-pct">0%</div>
+            <div class="score-label">MATCH</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage breakdown -->
+    <div class="breakdown" id="breakdown"></div>
+
+    <!-- Recommended courses -->
+    <div class="courses-section">
+      <div class="section-head">
+        <div class="section-title">Recommended Courses for You</div>
+        <div class="section-tag" id="rec-stage-tag"></div>
+      </div>
+      <div class="course-list" id="course-list"></div>
+    </div>
+
+    <!-- Outcomes -->
+    <div class="outcomes-section">
+      <div class="section-head">
+        <div class="section-title">What You'll Be Able to Do</div>
+      </div>
+      <div class="outcome-grid" id="outcome-grid"></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-block">
+      <div class="cta-title" id="cta-title"></div>
+      <div class="cta-body" id="cta-body"></div>
+      <div class="cta-btns">
+        <button class="btn-enroll" onclick="enrollNow()">Enrol in Recommended Stage →</button>
+        <button class="btn-retake" onclick="retake()">Retake Assessment</button>
+      </div>
+    </div>
+
+    <div class="disclaimer" style="margin-top:40px;">
+      This assessment is provided for educational guidance purposes only and does not constitute a formal qualification, academic placement, or professional certification. Results are based on self-reported responses and reflect a suggested learning pathway only. SkillForgeAI · Educational Content · CGS v1.0
+    </div>
+  </section>
+
+</div><!-- /.shell -->
+
+<script>
+// ═══════════════════════════════════════════════════
+// QUESTION BANK — 20 questions, 4 per stage domain
+// Values: 1=Stage1, 2=Stage2, 3=Stage3, 4=Stage4, 5=Stage5
+// ═══════════════════════════════════════════════════
+const QUESTIONS = [
+  // ── DOMAIN 1: AI AWARENESS ─────────────────────
+  {
+    id:1, domain:'awareness', cat:'AI Awareness',
+    catClass:'cat-awareness',
+    text:'When someone mentions "large language models" or "generative AI", how would you describe your level of understanding?',
+    opts:[
+      {label:'I have heard these terms but could not explain what they mean.',score:1},
+      {label:'I understand the general concept — AI that generates text or content.',score:2},
+      {label:'I can explain how they work technically, including training, tokens, and context windows.',score:3},
+      {label:'I have worked with LLM APIs, understand embeddings, and can discuss architectural trade-offs.',score:4},
+    ]
+  },
+  {
+    id:2, domain:'awareness', cat:'AI Awareness',
+    catClass:'cat-awareness',
+    text:'Which best describes how you currently use AI tools in your daily work or study?',
+    opts:[
+      {label:'I do not use AI tools yet, or I have only tried them once or twice out of curiosity.',score:1},
+      {label:'I use ChatGPT or similar tools occasionally for drafting, summarising, or answering questions.',score:2},
+      {label:'I use multiple AI tools regularly and have integrated them into structured workflows.',score:3},
+      {label:'I build systems on top of AI tools — automations, pipelines, or custom applications.',score:4},
+    ]
+  },
+  {
+    id:3, domain:'awareness', cat:'AI Awareness',
+    catClass:'cat-awareness',
+    text:'How confident are you explaining the difference between AI, machine learning, and deep learning to someone at work?',
+    opts:[
+      {label:'Not confident at all — these terms are largely new to me.',score:1},
+      {label:'Somewhat confident — I could give a rough explanation but might miss nuances.',score:2},
+      {label:'Confident — I can explain the hierarchy clearly with examples.',score:3},
+      {label:'Very confident — I could lead a workshop on this and address technical follow-up questions.',score:5},
+    ]
+  },
+  {
+    id:4, domain:'awareness', cat:'AI Awareness',
+    catClass:'cat-awareness',
+    text:'Which statement most accurately describes your view of AI\'s impact on your career or industry?',
+    opts:[
+      {label:'I know AI is important but I am not sure yet how it applies to my specific situation.',score:1},
+      {label:'I can see specific ways AI will affect my role and I am starting to adapt.',score:2},
+      {label:'I am actively redesigning how I work to build AI-augmented processes.',score:3},
+      {label:'I am leading or advising on AI adoption strategy at an organisational level.',score:5},
+    ]
+  },
+  // ── DOMAIN 2: PRACTICAL APPLICATION ────────────
+  {
+    id:5, domain:'practical', cat:'Practical Application',
+    catClass:'cat-practical',
+    text:'How would you describe your experience with prompt engineering?',
+    opts:[
+      {label:'I type questions into ChatGPT the same way I would type them into Google.',score:1},
+      {label:'I have learned a few techniques — like giving the AI a role or providing examples.',score:2},
+      {label:'I write structured prompts with system context, few-shot examples, and output format instructions.',score:3},
+      {label:'I design prompt chains, evaluate output consistency, and version prompts for production use.',score:4},
+    ]
+  },
+  {
+    id:6, domain:'practical', cat:'Practical Application',
+    catClass:'cat-practical',
+    text:'Have you ever used AI to generate income — directly or indirectly (e.g. freelance work, content, products, or services)?',
+    opts:[
+      {label:'No — I have not explored AI for income generation yet.',score:1},
+      {label:'I have thought about it or tried small experiments, but nothing consistent.',score:2},
+      {label:'Yes — I have generated income using AI tools as part of my workflow.',score:2},
+      {label:'Yes — AI is a significant part of how I deliver value to clients or customers.',score:3},
+    ]
+  },
+  {
+    id:7, domain:'practical', cat:'Practical Application',
+    catClass:'cat-practical',
+    text:'Which best describes your content creation capability with AI tools?',
+    opts:[
+      {label:'I have not used AI for content creation.',score:1},
+      {label:'I use AI to draft emails, social posts, or short-form content occasionally.',score:2},
+      {label:'I run a systematic AI-assisted content operation — multiple formats, channels, and review cycles.',score:3},
+      {label:'I build content pipelines that use AI to produce, optimise, and distribute at scale.',score:4},
+    ]
+  },
+  {
+    id:8, domain:'practical', cat:'Practical Application',
+    catClass:'cat-practical',
+    text:'How familiar are you with AI productivity tools beyond ChatGPT (e.g. Notion AI, Copilot, Perplexity, Gamma, Midjourney)?',
+    opts:[
+      {label:'I have only used ChatGPT — other tools are mostly unfamiliar.',score:1},
+      {label:'I have tried a few but use them inconsistently.',score:2},
+      {label:'I use several AI tools regularly and have a clear sense of which suits each task.',score:3},
+      {label:'I evaluate, select, and integrate AI tools into team or client workflows professionally.',score:4},
+    ]
+  },
+  // ── DOMAIN 3: BUILDING & INTEGRATION ───────────
+  {
+    id:9, domain:'builder', cat:'Building & Integration',
+    catClass:'cat-builder',
+    text:'Have you built an automated workflow using tools like Zapier, Make (Integromat), or Power Automate?',
+    opts:[
+      {label:'No — I have not used any automation platforms.',score:1},
+      {label:'I have tried a basic 2-step Zap or similar but not in a real-world deployment.',score:2},
+      {label:'Yes — I have live automations running that save measurable time.',score:3},
+      {label:'Yes — I design multi-step automations with AI integration, error handling, and monitoring.',score:4},
+    ]
+  },
+  {
+    id:10, domain:'builder', cat:'Building & Integration',
+    catClass:'cat-builder',
+    text:'Which describes your experience with APIs (Application Programming Interfaces)?',
+    opts:[
+      {label:'I do not know what an API is or I have heard the term but never used one.',score:1},
+      {label:'I understand the concept and have made basic API calls (e.g. using Zapier\'s HTTP step or Postman).',score:2},
+      {label:'I integrate APIs into no-code/low-code platforms and can read API documentation independently.',score:3},
+      {label:'I build applications and services that consume and expose APIs, including authentication flows.',score:4},
+    ]
+  },
+  {
+    id:11, domain:'builder', cat:'Building & Integration',
+    catClass:'cat-builder',
+    text:'How would you describe your no-code or low-code development experience?',
+    opts:[
+      {label:'I have not built anything using no-code tools.',score:1},
+      {label:'I have used tools like Webflow, Glide, or Airtable for personal projects.',score:2},
+      {label:'I have built functional apps or internal tools using no-code platforms for real users.',score:3},
+      {label:'I architect no-code solutions at a business level — choosing stacks, managing data models, handling integrations.',score:4},
+    ]
+  },
+  {
+    id:12, domain:'builder', cat:'Building & Integration',
+    catClass:'cat-builder',
+    text:'When an AI workflow you built breaks in production (wrong output, API failure, unexpected data), what do you do?',
+    opts:[
+      {label:'This scenario is entirely unfamiliar — I have not built AI workflows.',score:1},
+      {label:'I would troubleshoot by trial and error, probably starting over.',score:2},
+      {label:'I review error logs, isolate which step failed, and apply a fix systematically.',score:3},
+      {label:'I have designed error-handling into my workflows upfront — fallbacks, alerts, retry logic, and audit logs.',score:4},
+    ]
+  },
+  // ── DOMAIN 4: ADVANCED SYSTEMS ──────────────────
+  {
+    id:13, domain:'systems', cat:'Advanced Systems',
+    catClass:'cat-systems',
+    text:'Which best describes your familiarity with RAG (Retrieval-Augmented Generation)?',
+    opts:[
+      {label:'I have not heard of this or I am not sure what it means.',score:1},
+      {label:'I understand the concept — combining a knowledge base with an LLM for grounded answers.',score:3},
+      {label:'I have implemented a basic RAG pipeline using embeddings and vector search.',score:4},
+      {label:'I design and optimise production RAG systems, including chunking strategy, reranking, and evaluation.',score:5},
+    ]
+  },
+  {
+    id:14, domain:'systems', cat:'Advanced Systems',
+    catClass:'cat-systems',
+    text:'How would you describe your experience with AI agents and autonomous workflows?',
+    opts:[
+      {label:'I am not familiar with AI agents beyond what I have seen in the news.',score:1},
+      {label:'I understand the concept — AI systems that can take actions and use tools.',score:3},
+      {label:'I have built or deployed an AI agent for a real use case.',score:4},
+      {label:'I design multi-agent orchestration systems with memory, tool-use, and human-in-the-loop controls.',score:5},
+    ]
+  },
+  {
+    id:15, domain:'systems', cat:'Advanced Systems',
+    catClass:'cat-systems',
+    text:'Have you worked with AI or ML frameworks such as LangChain, LlamaIndex, Hugging Face, or similar?',
+    opts:[
+      {label:'No — these are not areas I have explored.',score:1},
+      {label:'I have read about them or followed tutorials, but not built anything.',score:3},
+      {label:'I have built functional projects using one or more of these frameworks.',score:4},
+      {label:'I use these regularly in production systems and can evaluate alternatives for different use cases.',score:5},
+    ]
+  },
+  {
+    id:16, domain:'systems', cat:'Advanced Systems',
+    catClass:'cat-systems',
+    text:'How confident are you designing an AI system architecture for a new business problem (data flow, model selection, evaluation, deployment)?',
+    opts:[
+      {label:'Not at all — system design is beyond my current knowledge.',score:1},
+      {label:'I can describe what I would need but could not design it independently.',score:2},
+      {label:'I can produce a credible architecture diagram and justify my choices.',score:4},
+      {label:'I do this professionally and have delivered AI systems from whiteboard to production.',score:5},
+    ]
+  },
+  // ── DOMAIN 5: STRATEGY & LEADERSHIP ────────────
+  {
+    id:17, domain:'leadership', cat:'Strategy & Leadership',
+    catClass:'cat-leadership',
+    text:'Have you led or significantly contributed to an AI adoption initiative in an organisation?',
+    opts:[
+      {label:'No — I have not been in a position to do this.',score:1},
+      {label:'I have influenced how my immediate team or role uses AI.',score:3},
+      {label:'I have led a department or project-level AI adoption initiative.',score:4},
+      {label:'I have driven organisation-wide AI transformation, including governance, change management, and ROI frameworks.',score:5},
+    ]
+  },
+  {
+    id:18, domain:'leadership', cat:'Strategy & Leadership',
+    catClass:'cat-leadership',
+    text:'How familiar are you with AI governance, responsible AI principles, and compliance considerations?',
+    opts:[
+      {label:'Not familiar — these are largely new concepts to me.',score:1},
+      {label:'I am aware of the issues (bias, privacy, explainability) but have not worked with formal frameworks.',score:2},
+      {label:'I have applied responsible AI principles in a project context.',score:4},
+      {label:'I design AI governance frameworks, conduct risk assessments, and advise on compliance.',score:5},
+    ]
+  },
+  {
+    id:19, domain:'leadership', cat:'Strategy & Leadership',
+    catClass:'cat-leadership',
+    text:'Can you build a business case for AI investment — including ROI modelling, risk assessment, and stakeholder communication?',
+    opts:[
+      {label:'No — financial and strategic modelling is outside my current skill set.',score:1},
+      {label:'I can communicate the value of AI informally but not in a structured business case.',score:2},
+      {label:'I have written or contributed to an AI business case that was presented to leadership.',score:4},
+      {label:'I regularly build AI investment cases, including cost-benefit modelling and board-level presentation.',score:5},
+    ]
+  },
+  {
+    id:20, domain:'leadership', cat:'Strategy & Leadership',
+    catClass:'cat-leadership',
+    text:'Where do you see yourself professionally in the next 12 months in relation to AI?',
+    opts:[
+      {label:'Learning the basics and becoming comfortable using AI tools in my day-to-day work.',score:1},
+      {label:'Building a portfolio of AI-powered projects or an income stream using AI skills.',score:2},
+      {label:'Delivering AI-integrated solutions for organisations as a practitioner or consultant.',score:4},
+      {label:'Leading AI strategy, shaping how an organisation or team adopts and scales AI.',score:5},
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════
+// STAGE DATA
+// ═══════════════════════════════════════════════════
+const STAGES = {
+  1:{
+    label:'Stage 1', name:'AI Foundation & Awareness',
+    tagClass:'s1', barClass:'bar-s1',
+    emoji:'🌱',
+    desc:'You are at the start of a transformative journey. This stage builds your AI literacy, confidence with key tools, and practical skills for daily productivity — the foundation everything else is built on.',
+    courses:['Introduction to AI for Beginners','ChatGPT Mastery for Beginners','AI Tools for Productivity','AI Tools for Students','AI Tools for Office Work'],
+    outcomes:['Understand core AI concepts and terminology','Use ChatGPT and AI tools confidently in daily tasks','Improve personal productivity and efficiency with AI','Identify AI opportunities relevant to your role'],
+    cta:'You are at the beginning of the AI learning journey — and that is exactly the right place to start.',
+    ctaSub:'The Stage 1 programme is designed for professionals and learners with no prior AI experience. You will go from curious to capable in weeks, not months.'
+  },
+  2:{
+    label:'Stage 2', name:'Applied AI & Monetisation',
+    tagClass:'s2', barClass:'bar-s2',
+    emoji:'🚀',
+    desc:'You understand AI at a conceptual level and are ready to put it to real-world use. This stage focuses on structured prompting, content at scale, and generating genuine value from your AI skills.',
+    courses:['How to Use AI to Earn Online','Prompt Engineering Fundamentals','AI-Powered Content Creation'],
+    outcomes:['Write structured prompts that produce consistent, high-quality outputs','Build an income stream or professional service using AI tools','Create content at scale across multiple formats and channels','Deliver measurable value to clients or employers using AI'],
+    cta:'You are ready to move from using AI to earning with it.',
+    ctaSub:'Stage 2 bridges the gap between casual AI user and professional practitioner. You will leave with real outputs, real skills, and a clear path to income or career impact.'
+  },
+  3:{
+    label:'Stage 3', name:'AI Builder & Integrator',
+    tagClass:'s3', barClass:'bar-s3',
+    emoji:'🔧',
+    desc:'This is the critical transition stage — from user to builder. You are ready to design and deploy AI-powered systems, integrate APIs, and build solutions rather than just using tools others have built.',
+    courses:['AI Workflow Automation (Zapier, Power Automate, Make)','LLM Applications & API Integration','Prompt Optimisation & Context Engineering','AI Copilot Design for Business Use Cases','No-Code / Low-Code AI App Development'],
+    outcomes:['Build and deploy end-to-end AI automation workflows','Integrate LLMs into business processes via APIs','Design AI-driven solutions independently','Move from tool user to solution architect'],
+    cta:'You are at the most important transition point in the AI learning journey.',
+    ctaSub:'Stage 3 is where careers change and businesses transform. The skills here — automation, API integration, AI design — are among the most in-demand capabilities in the market today.'
+  },
+  4:{
+    label:'Stage 4', name:'Advanced AI Systems',
+    tagClass:'s4', barClass:'bar-s4',
+    emoji:'⚙️',
+    desc:'You have hands-on building experience and are ready for enterprise-grade AI. This stage covers the architectures that power real AI products: RAG systems, agents, multi-step orchestration, and evaluation frameworks.',
+    courses:['RAG (Retrieval-Augmented Generation) Systems','AI Agents & Autonomous Workflows','Multi-step AI Orchestration (LangChain-type frameworks)','AI System Design & Architecture','Model Evaluation & Optimisation'],
+    outcomes:['Build production-grade RAG systems and knowledge bases','Design and deploy AI agents with tool-use and memory','Architect multi-step AI pipelines for complex business problems','Evaluate model performance and optimise for production reliability'],
+    cta:'You are ready for enterprise-grade AI systems.',
+    ctaSub:'Stage 4 is for practitioners who want to build AI products, not just use them. The modules here cover the architecture behind real AI platforms — and the skills that command the highest market value.'
+  },
+  5:{
+    label:'Stage 5', name:'AI Specialist / Architect',
+    tagClass:'s5', barClass:'bar-s5',
+    emoji:'🏛️',
+    desc:'You are operating at an expert level. This stage is for leaders, architects, and strategists who want to drive AI transformation, govern responsible deployment, and build the platforms that organisations depend on.',
+    courses:['MLOps & Deployment (for non-tech leaders)','Fine-tuning & Custom AI Models','Enterprise AI Governance & Responsible AI','AI Product Strategy & ROI Design','AI-led Transformation Frameworks'],
+    outcomes:['Lead organisation-wide AI transformation programmes','Architect scalable AI platforms and governance frameworks','Design and present AI investment cases to executive stakeholders','Drive measurable business outcomes using AI strategy'],
+    cta:'You are already operating at an expert level.',
+    ctaSub:'Stage 5 equips you with the frameworks, governance expertise, and strategic tools to lead at scale — from fine-tuning custom models to designing the AI roadmap for an entire enterprise.'
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+const CIRC = 2 * Math.PI * 58; // circumference
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+function startAssessment() {
+  document.getElementById('screen-intro').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'flex';
+  document.getElementById('prog-track').style.display = 'block';
+  renderQuestion(0);
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER QUESTION
+// ═══════════════════════════════════════════════════
+function renderQuestion(idx) {
+  const q = QUESTIONS[idx];
+  const card = document.getElementById('quiz-card');
+
+  // Animate out then in
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = 'cardIn 0.35s cubic-bezier(.22,1,.36,1) both';
+
+  // Category
+  const catEl = document.getElementById('q-cat');
+  catEl.className = 'quiz-category ' + q.catClass;
+  catEl.innerHTML = `<span class="cat-dot"></span>${q.cat}`;
+
+  // Question text
+  document.getElementById('q-text').textContent = q.text;
+
+  // Options
+  const optsEl = document.getElementById('q-options');
+  optsEl.innerHTML = '';
+  const keys = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'opt';
+    if (answers[idx] === i) btn.classList.add('selected');
+    btn.innerHTML = `<span class="opt-key">${keys[i]}</span><span>${opt.label}</span>`;
+    btn.addEventListener('click', () => selectOption(idx, i));
+    optsEl.appendChild(btn);
+  });
+
+  // Counter
+  document.getElementById('q-counter').textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+
+  // Progress
+  const pct = (idx / QUESTIONS.length) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `${idx} / ${QUESTIONS.length}`;
+  document.getElementById('topbar-stage').textContent = `Q ${idx+1} / ${QUESTIONS.length}`;
+
+  // Next button state
+  const btn = document.getElementById('btn-next');
+  if (answers[idx] !== null) {
+    btn.classList.add('active');
+    btn.textContent = idx === QUESTIONS.length - 1 ? 'See My Results →' : 'Next →';
+  } else {
+    btn.classList.remove('active');
+    btn.innerHTML = idx === QUESTIONS.length - 1
+      ? 'See My Results <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>'
+      : 'Next <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  }
+
+  current = idx;
+}
+
+function selectOption(qIdx, optIdx) {
+  answers[qIdx] = optIdx;
+  const opts = document.getElementById('q-options').querySelectorAll('.opt');
+  opts.forEach((o, i) => {
+    o.classList.toggle('selected', i === optIdx);
+  });
+  const btn = document.getElementById('btn-next');
+  btn.classList.add('active');
+  const isLast = qIdx === QUESTIONS.length - 1;
+  btn.innerHTML = isLast
+    ? 'See My Results <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>'
+    : 'Next <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+}
+
+function nextQuestion() {
+  if (answers[current] === null) return;
+  if (current === QUESTIONS.length - 1) {
+    showResults();
+  } else {
+    renderQuestion(current + 1);
+  }
+}
+
+function skipQuestion() {
+  if (current < QUESTIONS.length - 1) {
+    renderQuestion(current + 1);
+  } else {
+    showResults();
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════════════
+function calcScores() {
+  // Weighted stage scores: total scored points per stage domain, normalised
+  const domainMap = {awareness:1, practical:2, builder:3, systems:4, leadership:5};
+  const domainScores = {1:0,2:0,3:0,4:0,5:0};
+  const domainMax   = {1:0,2:0,3:0,4:0,5:0};
+
+  QUESTIONS.forEach((q, i) => {
+    const stageKey = domainMap[q.domain];
+    const maxPossible = Math.max(...q.opts.map(o => o.score));
+    domainMax[stageKey] += maxPossible;
+    if (answers[i] !== null) {
+      domainScores[stageKey] += q.opts[answers[i]].score;
+    }
+  });
+
+  // Normalise each domain to 0–100
+  const normalised = {};
+  for (let s = 1; s <= 5; s++) {
+    normalised[s] = domainMax[s] > 0 ? Math.round((domainScores[s] / domainMax[s]) * 100) : 0;
+  }
+
+  // Weighted overall: upweight the stage the user scores highest in
+  // and the stages adjacent — find the peak
+  let best = 1, bestScore = 0;
+  for (let s = 1; s <= 5; s++) {
+    if (normalised[s] > bestScore) { bestScore = normalised[s]; best = s; }
+  }
+
+  // Tiebreak: if two stages are within 8 points, prefer the higher one
+  for (let s = best + 1; s <= 5; s++) {
+    if (normalised[s] >= normalised[best] - 8) best = s;
+  }
+
+  return { domainScores: normalised, recommended: best, matchPct: Math.round((normalised[best] / 100) * 100) };
+}
+
+// ═══════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════
+function showResults() {
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('prog-label').textContent = `${QUESTIONS.length} / ${QUESTIONS.length}`;
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'block';
+  document.getElementById('topbar-stage').textContent = 'YOUR RESULTS';
+  window.scrollTo(0, 0);
+
+  const { domainScores, recommended, matchPct } = calcScores();
+  const stage = STAGES[recommended];
+
+  // Badge
+  const badge = document.getElementById('res-badge');
+  badge.className = 'result-stage-badge ' + stage.tagClass;
+  badge.textContent = `${stage.emoji} ${stage.label} — ${stage.name}`;
+
+  // Title & subtitle
+  document.getElementById('res-title').textContent = `You are ready for ${stage.name}`;
+  document.getElementById('res-sub').textContent = stage.desc;
+
+  // Score ring
+  const ring = document.getElementById('ring-fill');
+  const offset = CIRC - (matchPct / 100) * CIRC;
+  ring.style.strokeDasharray = CIRC;
+  ring.style.strokeDashoffset = CIRC;
+  // Derive stroke colour from stage
+  const strokeMap = {1:'#06b6d4',2:'#c026d3',3:'#7c3aed',4:'#f59e0b',5:'#10b981'};
+  ring.style.stroke = strokeMap[recommended];
+  setTimeout(() => {
+    ring.style.strokeDashoffset = offset;
+  }, 200);
+  // Animate number
+  let n = 0;
+  const target = matchPct;
+  const step = Math.ceil(target / 40);
+  const interval = setInterval(() => {
+    n = Math.min(n + step, target);
+    document.getElementById('score-pct').textContent = n + '%';
+    if (n >= target) clearInterval(interval);
+  }, 30);
+
+  // Breakdown cards
+  const breakdownEl = document.getElementById('breakdown');
+  breakdownEl.innerHTML = '';
+  const stageNames = {1:'Foundation',2:'Applied AI',3:'Builder',4:'Advanced Systems',5:'Specialist'};
+  for (let s = 1; s <= 5; s++) {
+    const st = STAGES[s];
+    const sc = domainScores[s];
+    const card = document.createElement('div');
+    card.className = 'breakdown-card' + (s === recommended ? ' current' : '');
+    card.innerHTML = `
+      <div class="bc-header">
+        <span class="bc-stage">Stage ${s}</span>
+        <span class="bc-badge ${st.tagClass}">${sc}%</span>
+      </div>
+      <div class="bc-title">${st.emoji} ${stageNames[s]}</div>
+      <div class="bc-bar-track"><div class="bc-bar ${st.barClass}" style="width:0%" data-target="${sc}"></div></div>
+      <div class="bc-desc">${s === recommended ? '← Your recommended starting point' : s < recommended ? 'Strong foundation — you have this covered' : 'Future growth path'}</div>`;
+    breakdownEl.appendChild(card);
+  }
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.bc-bar').forEach(b => {
+      b.style.width = b.dataset.target + '%';
+    });
+  }, 300);
+
+  // Courses
+  const courseList = document.getElementById('course-list');
+  courseList.innerHTML = '';
+  document.getElementById('rec-stage-tag').textContent = stage.label.toUpperCase();
+  stage.courses.forEach((c, i) => {
+    const item = document.createElement('div');
+    item.className = 'course-item';
+    item.innerHTML = `<span class="ci-num">0${i+1}</span><span class="ci-name">${c}</span><span class="ci-tag">Recommended</span>`;
+    courseList.appendChild(item);
+  });
+
+  // Outcomes
+  const outcomeGrid = document.getElementById('outcome-grid');
+  outcomeGrid.innerHTML = '';
+  stage.outcomes.forEach(o => {
+    const pill = document.createElement('div');
+    pill.className = 'outcome-pill';
+    pill.textContent = o;
+    outcomeGrid.appendChild(pill);
+  });
+
+  // CTA
+  document.getElementById('cta-title').textContent = stage.cta;
+  document.getElementById('cta-body').textContent = stage.ctaSub;
+}
+
+function retake() {
+  answers = new Array(QUESTIONS.length).fill(null);
+  current = 0;
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-intro').style.display = 'flex';
+  document.getElementById('prog-track').style.display = 'none';
+  document.getElementById('prog-fill').style.width = '0%';
+  document.getElementById('topbar-stage').textContent = 'PRE-ASSESSMENT';
+  window.scrollTo(0,0);
+}
+
+function enrollNow() {
+  window.open('https://skillforgeai.in', '_blank');
+}
+</script>
+</body>
+</html>
